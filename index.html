@@ -5,91 +5,98 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chess ♞ Play a Friend or Computer</title>
 <style>
-  :root { color-scheme: dark; --accent: #a6c985; --muted: #9ba69d; }
+  :root { color-scheme: dark; --accent: #81b64c; --muted: #bababa; }
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-    background: #171c19; color: #e9eee9; margin: 0; padding: 24px 16px 32px;
+    background: #312e2b; color: #fff; margin: 0; padding: 18px 16px 32px;
     display: flex; flex-direction: column; align-items: center; }
-  .page-header { width: min(100%, 884px); display: flex; align-items: center;
-    justify-content: space-between; gap: 12px; margin: 0 0 22px; }
-  h1 { font-size: 26px; letter-spacing: -1px; margin: 0; }
+  .page-header { width: min(100%, 944px); display: flex; align-items: center;
+    justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+  h1 { font-size: 24px; font-weight: 800; letter-spacing: -.5px; margin: 0; }
   h1 small { display: block; font-size: 12px; font-weight: 400; letter-spacing: 0;
     color: var(--muted); margin-top: 3px; }
-  .session-badge { font-size: 12px; color: var(--accent); padding: 7px 12px;
-    border: 1px solid #3c4d3c; border-radius: 20px; }
+  .session-badge { font-size: 12px; font-weight: 600; color: var(--muted);
+    background: #262421; padding: 7px 12px; border-radius: 6px; }
   #app { display: flex; gap: 24px; align-items: flex-start; justify-content: center;
     width: 100%; }
-  #playArea { --board-size: min(100vw - 32px, 560px); width: var(--board-size);
+  #playArea { --board-size: min(100vw - 32px, 620px); width: var(--board-size);
     flex: 0 0 auto; }
   #board { display: grid; grid-template-columns: repeat(8, 1fr);
     grid-template-rows: repeat(8, 1fr); aspect-ratio: 1; width: 100%;
     border-radius: 4px; overflow: hidden; user-select: none; touch-action: none;
-    box-shadow: 0 0 0 1px #ffffff14, 0 12px 32px #0003; }
-  button { font: inherit; cursor: pointer; border: 1px solid transparent; border-radius: 7px;
-    background: #a6c985; color: #192419; min-height: 42px; padding: 10px 12px;
-    font-size: 13px; font-weight: 600; }
-  button:hover { background: #b8d89b; }
-  button:disabled { background: #303b33; color: #819087; cursor: not-allowed; }
+    box-shadow: 0 8px 24px #0006; }
+  button { font: inherit; cursor: pointer; border: 0; border-radius: 8px;
+    background: #81b64c; color: #fff; min-height: 42px; padding: 10px 12px;
+    font-size: 13px; font-weight: 700; box-shadow: 0 4px 0 #5d8a37; }
+  button:hover { background: #95c65e; }
+  button:active { transform: translateY(2px); box-shadow: 0 2px 0 #5d8a37; }
+  button:disabled { background: #3d3a37; color: #8a8784; box-shadow: none;
+    cursor: not-allowed; transform: none; }
   button:focus-visible, select:focus-visible, input:focus-visible {
-    outline: 3px solid #d6efba; outline-offset: 3px; }
-  button.secondary { background: #2b352e; color: #d9e4da; border-color: #435045; }
-  button.secondary:hover { background: #37443b; }
+    outline: 3px solid #81b64c; outline-offset: 3px; }
+  button.secondary { background: #3d3a37; color: #fff; box-shadow: 0 4px 0 #2a2825; }
+  button.secondary:hover { background: #4a4743; }
+  button.secondary:active { box-shadow: 0 2px 0 #2a2825; }
   .sq { display: flex; align-items: center; justify-content: center; min-height: 0;
     font-size: calc(var(--board-size) / 8 * 0.74); border: 0; border-radius: 0;
     padding: 0; position: relative; font-weight: 400; line-height: 1; }
-  .sq.light, .sq.light:hover { background: #eee2c6; }
-  .sq.dark, .sq.dark:hover { background: #829377; }
-  .sq.selected { box-shadow: inset 0 0 0 4px #304d27; }
-  .sq.lastmove, .sq.lastmove:hover { background: #d5d889; }
-  .sq.lastmove.dark, .sq.lastmove.dark:hover { background: #b0b965; }
-  .sq:focus-visible { outline: 3px solid #263e23; outline-offset: -3px; z-index: 1; }
+  .sq.light, .sq.light:hover { background: #eeeed2; }
+  .sq.dark, .sq.dark:hover { background: #769656; }
+  .sq.selected { box-shadow: inset 0 0 0 4px #81b64c; }
+  .sq.lastmove, .sq.lastmove:hover { background: #f6f669; }
+  .sq.lastmove.dark, .sq.lastmove.dark:hover { background: #baca2b; }
+  .sq:focus-visible { outline: 3px solid #81b64c; outline-offset: -3px; z-index: 1; }
   .sq.in-check { background-image: radial-gradient(ellipse, #e24e46 0%, #d65b45b0 42%, transparent 75%); }
   .sq.hint::after { content: ""; width: 27%; aspect-ratio: 1; border-radius: 50%;
-    background: #29452a60; position: absolute; pointer-events: none; }
+    background: rgba(20, 20, 20, .18); position: absolute; pointer-events: none; }
   .sq.hint.capture::after { width: 87%; background: transparent;
-    border: calc(var(--board-size) / 8 * 0.075) solid #29452a70; }
+    border: calc(var(--board-size) / 8 * 0.075) solid rgba(20, 20, 20, .18); }
   .piece { pointer-events: none; }
-  .piece.w { color: #fffefa; text-shadow: 0 0 2px #283229, 0 2px 2px #283229; }
-  .piece.b { color: #26332c; text-shadow: 0 0 1px #fff9, 0 1px 1px #fff9; }
+  .sq .piece { width: 92%; height: 92%; }
   .coord { position: absolute; font: 600 clamp(9px, 2.3vw, 11px) system-ui;
-    pointer-events: none; color: #354833; }
-  .dark .coord { color: #f5ecd6; }
+    pointer-events: none; color: #769656; font-weight: 700; }
+  .dark .coord { color: #eeeed2; }
   .coord.file { right: 4px; bottom: 3px; }
   .coord.rank { left: 4px; top: 3px; }
   .sq.dragging .piece { opacity: .25; }
   .drag-ghost { position: fixed; z-index: 20; pointer-events: none;
-    line-height: 1; transform: translate(-50%, -50%); }
+    transform: translate(-50%, -50%); }
+  .drag-ghost .piece { width: 100%; height: 100%; }
   .player-bar { display: flex; align-items: center; justify-content: space-between;
     gap: 12px; min-height: 54px; padding: 6px 0; }
-  .player-name { font-size: 13px; font-weight: 600; display: block; }
+  .player-name { font-size: 14px; font-weight: 700; display: block; }
   .player-detail { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
-  .clock { background: #242e27; border-radius: 7px; padding: 7px 14px;
+  .clock { background: #262421; border-radius: 6px; padding: 7px 14px;
     font: 600 24px ui-monospace, monospace; font-variant-numeric: tabular-nums;
-    color: #dce5dc; border: 1px solid #3c493f; min-width: 112px; text-align: center; }
-  .clock.active { background: #d3e5bc; border-color: #b9d89e; color: #20301f; }
-  .clock.low span { color: #f48279; }
-  .clock.active.low span { color: #a92c2c; }
+    color: #fff; min-width: 112px; text-align: center; }
+  .clock.active { background: #fff; color: #262421; }
+  .clock.low span { color: #fa412d; }
+  .clock.active.low span { color: #d32f2f; }
   #side { width: 300px; flex: 0 0 auto; display: flex; flex-direction: column; gap: 14px;
     padding-top: 6px; }
-  .panel { background: #202923; border: 1px solid #354137; border-radius: 10px; padding: 16px; }
+  .panel { background: #262421; border-radius: 8px; padding: 16px; }
   .panel-title { font-size: 11px; font-weight: 600; letter-spacing: 1.2px;
     color: var(--muted); text-transform: uppercase; margin: 0 0 12px; }
   #status { font-size: 17px; font-weight: 600; line-height: 1.4; }
-  #captured { font-size: 25px; min-height: 28px; line-height: 1.3; margin-top: 10px; }
+  #captured { min-height: 30px; margin-top: 8px; }
+  #captured .piece { width: 26px; height: 26px; vertical-align: middle;
+    margin-right: -5px; }
   #captured .score { font-size: 12px; color: var(--accent); margin-left: 8px; white-space: nowrap; }
   #moves { margin: 0 0 14px; padding-left: 30px; height: 196px; overflow-y: auto;
-    font: 14px/1.8 ui-monospace, monospace; color: #d5ded6; }
+    font: 14px/1.8 ui-monospace, monospace; color: #bababa; }
   #moves li { padding-left: 4px; }
   #moves:empty { list-style: none; padding-left: 0; }
-  #moves:empty::before { content: "Your moves will appear here."; color: #99a69c;
+  #moves:empty::before { content: "Your moves will appear here."; color: #8a8784;
     font: 12px system-ui; }
-  #moves li:last-child { color: #d9eec3; }
+  #moves li:last-child { color: #fff; font-weight: 700; }
   .hidden { display: none !important; }
   .row { display: flex; gap: 8px; }
   /* ---- mode tabs + Puzzles mode (additive: the two-player game above is untouched) ---- */
   #modeTabs { display: flex; gap: 8px; margin-bottom: 16px; }
-  #modeTabs button { background: #262421; color: #bababa; }
-  #modeTabs button.active { background: #629924; color: #fff; }
+  #modeTabs button { background: #262421; color: #bababa; box-shadow: none;
+    padding: 10px 18px; font-size: 14px; }
+  #modeTabs button.active { background: #81b64c; color: #fff;
+    box-shadow: 0 4px 0 #5d8a37; }
   /* in Puzzles mode, hide the two-player-only controls (clocks, online, etc.) */
   body.puzzle-mode .player-bar, body.puzzle-mode #boardHelp, body.puzzle-mode #sessionBadge,
   body.puzzle-mode #copyPgn, body.puzzle-mode #downloadPgn, body.puzzle-mode #exportStatus,
@@ -98,24 +105,24 @@
   body.puzzle-mode #newGame, body.puzzle-mode #flipBoard { display: none !important; }
   #puzzlePanel { display: flex; flex-direction: column; gap: 12px; }
   .puzzle-meta { color: #fff; font-size: 15px; line-height: 1.6; }
-  .puzzle-meta a { color: #7cb342; }
+  .puzzle-meta a { color: #81b64c; }
   #puzzleError { background: #4a2323; color: #ffb4b4; border-radius: 6px;
                  padding: 12px; font-size: 14px; line-height: 1.5; }
-  .solved { background: #262421; border: 2px solid #F0B93C; border-radius: 6px;
+  .solved { background: #262421; border: 2px solid #81b64c; border-radius: 8px;
             padding: 12px; color: #fff; font-size: 14px; line-height: 1.6; }
-  .solved-title { color: #F0B93C; font-weight: bold; margin-bottom: 6px; }
+  .solved-title { color: #81b64c; font-weight: bold; margin-bottom: 6px; }
   .sol-lines { font-family: ui-monospace, "SF Mono", Menlo, monospace;
                font-size: 13px; margin-bottom: 8px; }
-  .solved a { color: #7cb342; }
+  .solved a { color: #81b64c; }
   .puzzle-archive-title { color: #fff; font-size: 14px; font-weight: bold;
                           margin-bottom: 6px; }
   .archive { list-style: none; margin: 0; padding: 0; background: #262421;
-             border-radius: 6px; max-height: 220px; overflow-y: auto; font-size: 14px; }
+             border-radius: 8px; max-height: 220px; overflow-y: auto; font-size: 14px; }
   .archive li { padding: 9px 12px; cursor: pointer; border-bottom: 1px solid #33302a; }
   .archive li:last-child { border-bottom: none; }
   .archive li:hover { background: #2e2b26; }
-  .archive li.current { border-left: 3px solid #F0B93C; padding-left: 9px; }
-  .sq.hint-square { outline: 3px solid #F0B93C; outline-offset: -3px; }
+  .archive li.current { border-left: 3px solid #81b64c; padding-left: 9px; }
+  .sq.hint-square { outline: 3px solid #81b64c; outline-offset: -3px; }
   #board.shake { animation: board-shake 0.3s; }
   @keyframes board-shake {
     0%, 100% { transform: translateX(0); }
@@ -123,10 +130,10 @@
     75% { transform: translateX(6px); }
   }
   .row button, .row select, .row input { flex: 1; min-width: 0; }
-  select, input { background: #171f1a; color: #edf0eb; border: 1px solid #48554a;
-    border-radius: 7px; padding: 10px; font: 13px system-ui; min-height: 42px; }
+  select, input { background: #3d3a37; color: #fff; border: 0;
+    border-radius: 6px; padding: 10px; font: 13px system-ui; min-height: 42px; }
   select:disabled { opacity: .65; }
-  input::placeholder { color: #a2ada3; }
+  input::placeholder { color: #a8a8a8; }
   .note { font-size: 11px; color: var(--muted); max-width: 560px; text-align: center;
     margin: 20px 0 0; line-height: 1.7; }
   .dim, #boardHelp { font-size: 12px; color: var(--muted); line-height: 1.6; }
@@ -136,16 +143,18 @@
   #onlineBox .panel-title { margin-bottom: 0; }
   #promoModal { position: fixed; inset: 0; background: #0009; display: flex;
     align-items: center; justify-content: center; z-index: 30; padding: 16px; }
-  .promo-box { background: #232e26; border: 1px solid #61725f; border-radius: 12px;
+  .promo-box { background: #262421; border-radius: 12px;
     padding: 22px; text-align: center; max-width: 100%; }
   .promo-title { margin-bottom: 18px; font-size: 16px; }
   .promo-choices { display: flex; gap: 8px; }
-  .promo-btn { font-size: 42px; width: 56px; height: 60px; padding: 0; background: #829377; }
-  .promo-btn.piece { pointer-events: auto; }
+  .promo-btn { width: 64px; height: 64px; padding: 4px; background: #eeeed2;
+    box-shadow: none; }
+  .promo-btn:hover { background: #f6f669; }
+  .promo-btn .piece { width: 100%; height: 100%; }
   @media (max-width: 900px) {
     #app { flex-direction: column; align-items: center; gap: 22px; }
-    .page-header { max-width: 560px; margin-bottom: 12px; }
-    #side { width: min(100%, 560px); padding-top: 0; }
+    .page-header { max-width: 620px; margin-bottom: 12px; }
+    #side { width: min(100%, 620px); padding-top: 0; }
     #moves { height: 142px; }
     body { padding-top: 16px; }
   }
@@ -616,10 +625,16 @@ async function leaveRoom() {
 }
 
 // ---------- game flow ----------
-const GLYPH = {
-  w: { k: "♚\uFE0E", q: "♛\uFE0E", r: "♜\uFE0E", b: "♝\uFE0E", n: "♞\uFE0E", p: "♟\uFE0E" },
-  b: { k: "♚\uFE0E", q: "♛\uFE0E", r: "♜\uFE0E", b: "♝\uFE0E", n: "♞\uFE0E", p: "♟\uFE0E" },
-};
+// SVG piece set (cburnett, see vendor/pieces/README.md)
+const PIECE_FILE = { k: "K", q: "Q", r: "R", b: "B", n: "N", p: "P" };
+function pieceImg(color, type) {
+  const img = document.createElement("img");
+  img.className = "piece " + color;
+  img.src = "vendor/pieces/" + color + PIECE_FILE[type] + ".svg";
+  img.alt = "";
+  img.draggable = false;
+  return img;
+}
 const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9 };   // piece values, for the captured tally
 
 const boardEl = document.getElementById("board");
@@ -790,10 +805,7 @@ function render() {
         : "empty"));
       div.setAttribute("aria-pressed", String(sq === selected));
       if (piece) {
-        const span = document.createElement("span");
-        span.className = "piece " + piece.color;
-        span.textContent = GLYPH[piece.color][piece.type];
-        div.appendChild(span);
+        div.appendChild(pieceImg(piece.color, piece.type));
       }
       if (r === 7 || c === 0) {
         for (const [show, kind, text] of [[r === 7, "file", sq[0]], [c === 0, "rank", sq[1]]]) {
@@ -957,9 +969,10 @@ boardEl.addEventListener("pointermove", (event) => {
     render();
     boardEl.querySelector(`[data-square="${drag.from}"]`).classList.add("dragging");
     dragGhost = document.createElement("div");
-    dragGhost.className = "drag-ghost piece " + drag.piece.color;
-    dragGhost.textContent = GLYPH[drag.piece.color][drag.piece.type];
-    dragGhost.style.fontSize = boardEl.getBoundingClientRect().width / 8 * .74 + "px";
+    dragGhost.className = "drag-ghost";
+    dragGhost.appendChild(pieceImg(drag.piece.color, drag.piece.type));
+    const ghostSize = boardEl.getBoundingClientRect().width / 8 + "px";
+    dragGhost.style.width = dragGhost.style.height = ghostSize;
     dragGhost.setAttribute("aria-hidden", "true");
     document.body.appendChild(dragGhost);
   }
@@ -1029,7 +1042,8 @@ function renderCaptured() {
   for (const color of ["w", "b"]) {
     const victim = color === "w" ? "b" : "w";
     for (const type of taken[color].sort((a, b) => VALUE[b] - VALUE[a])) {
-      html += '<span class="piece ' + victim + '">' + GLYPH[victim][type] + "</span>";
+      html += '<img class="piece ' + victim + '" alt="" src="vendor/pieces/'
+        + victim + PIECE_FILE[type] + '.svg">';
     }
     html += " ";
   }
@@ -1046,8 +1060,8 @@ function showPromoModal(color) {
   promoChoices.innerHTML = "";
   for (const p of ["q", "r", "b", "n"]) {
     const b = document.createElement("button");
-    b.className = "promo-btn piece " + color;
-    b.textContent = GLYPH[color][p];
+    b.className = "promo-btn";
+    b.appendChild(pieceImg(color, p));
     b.setAttribute("aria-label", "Promote to " + PIECE_NAME[p]);
     b.addEventListener("click", () => {
       const pp = pendingPromo;
@@ -1327,10 +1341,7 @@ function renderPuzzle() {
       div.className = "sq " + ((br + bc) % 2 === 0 ? "light" : "dark");
       div.dataset.square = sq;
       if (piece) {
-        const span = document.createElement("span");
-        span.className = "piece " + piece.color;
-        span.textContent = GLYPH[piece.color][piece.type];
-        div.appendChild(span);
+        div.appendChild(pieceImg(piece.color, piece.type));
       }
       if (sq === puzzleSelected) div.classList.add("selected");
       if (last && (sq === last.from || sq === last.to)) div.classList.add("lastmove");
